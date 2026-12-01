@@ -840,10 +840,13 @@ $defs:
           Footprint and height profile of the surface. Each vertex MAY carry
           coordinate_xyz.z; vertices without z are treated as z = 0. All
           vertices SHOULD use the same unit (pixel heights scale via the
-          floorplan dimension). Sloped surfaces (vertices with differing z)
-          MUST be coplanar (within implementation tolerance). Model non-planar
-          surfaces as several adjacent elevated_areas.
+          floorplan dimension). Surfaces whose vertex z values differ are
+          interpolated between the vertices; the interpolation method is
+          implementation-defined.
         $ref: "#/$defs/area"
+      area_material:
+        description: Optional material of the raised structure, for attenuation of signal passing through the deck or slab.
+        $ref: "#/$defs/material"
       open_below:
         type: boolean
         description: >

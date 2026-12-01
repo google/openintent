@@ -80,6 +80,13 @@
           "label": "Data Hall Raised Access Floor",
           "open_below": true,
           "display_color": "#059669",
+          "area_material": {
+            "name": "Raised Access Floor Tile",
+            "thickness_m": 0.05,
+            "rf_properties": {
+              "attenuation_per_m": 15.0
+            }
+          },
           "area": {
             "coordinates": [
               { "coordinate_xyz": { "x": 12.0, "y": 8.0, "z": 0.6, "unit": "meters" } },
