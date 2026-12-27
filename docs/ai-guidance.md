@@ -66,7 +66,7 @@ All schema proposals and reviews MUST uphold these seven core principles.
 - Use explicit discriminator fields when consumer logic differs—for example, `survey_path.path_type` (`POINT` vs. `CONTINUOUS`) tells parsers how to interpret `path_points` without inferring it from timestamps or geometry.
 - Keep property types unambiguous; MUST NOT use polymorphic multi-type declarations like `type: ["string", "integer"]`.
 - Use consistent `snake_case` keys and straightforward JSON types so generated bindings are clean and idiomatic.
-- Ship concrete, realistic examples with every new or changed definition, `$defs` component, and non-trivial field (in `examples/` and/or the Draft 2020-12 `examples` keyword) so implementers can verify serialization and deserialization without guessing expected shapes (see Principle 7 and Tenet 5).
+- Exercise every new or changed definition in a validated payload under `examples/` (see Tenet 5) so implementers can verify serialization and deserialization against real shapes rather than guessing.
 
 ### 6. Avoid Requiring Excessive Calculations
 
@@ -88,7 +88,7 @@ All schema proposals and reviews MUST uphold these seven core principles.
 - Write clear, concise `description` text on every definition and property. Explicitly state units (`dBm`, `dBi`, `meters`, `watts`, `degrees`, Unix epoch seconds) via a paired `unit` enum or in the field name/description, document sign conventions (e.g., `orientation` yaw/pitch/roll described like a plane in flight), and express defaults with the JSON Schema `default` annotation as well as in the description.
 - Use descriptive `snake_case` names and self-explanatory enums. New enum values MUST match `^[A-Z0-9_]+$` except where an established external notation is clearer (e.g., `20_MHz`, `80+80_MHz`, or unit strings like `meters`, `feet`, `pixels`).
 - Standardize external formats wherever an established standard exists: lowercase colon-delimited MAC addresses, ISO 3166-1 alpha-2 country codes, ISO 6709 decimal degrees for latitude/longitude, RFC 3986 URIs, `#RRGGBB` hex colors, and Unix epoch timestamps.
-- Every new or changed schema definition, `$defs` component, and non-trivial field MUST ship with at least one realistic example—in `release/<version>/models/examples/` and/or via the Draft 2020-12 `examples` array keyword—so both human readers and implementers (see Principle 5) can see expected values and payload shapes immediately.
+- Include realistic payloads in `release/<version>/models/examples/` for every new or changed definition (see Tenet 5), and SHOULD add inline Draft 2020-12 `examples` arrays on non-obvious fields (timestamps, URIs, identifiers, hex colors) as supplementary documentation for human readers.
 
 ---
 
@@ -127,7 +127,7 @@ Based on JSON Schema Draft 2020-12 best practices and real-world interoperabilit
 ### 5. Testability and Fixture-Backed Changes
 **Rationale:** Real defects slip past manual review—for example, in `release/2.0.0`, `openintent-wifi.yaml` contains a broken `$ref` on `building.coordinates` (`#/$defs/coordinates`, which does not exist) and has drifted from `oi-wifi.schema.json` (which has `building.coordinate -> #/$defs/coordinate` plus hand-edited bounds absent from the YAML). Examples also serve as executable documentation for both human readers (Principle 7) and implementers (Principle 5), but only if they stay schema-compliant.
 - Every schema change MUST validate cleanly against the JSON Schema Draft 2020-12 metaschema with all `$ref` pointers resolved.
-- Every new or changed definition, `$defs` component, and non-trivial field MUST include at least one realistic example (in `release/<version>/models/examples/` and/or the Draft 2020-12 `examples` keyword). Adding or changing a definition without a validated example is not an acceptable PR.
+- Every new or changed schema definition and `$defs` component MUST be exercised by at least one realistic payload under `release/<version>/models/examples/`. Inline Draft 2020-12 `examples` arrays SHOULD be included on non-obvious fields as supplementary documentation, but they are not validated by CI and MUST NOT be used to satisfy this requirement. Adding or changing a definition without a CI-validated payload under `examples/` is not an acceptable PR.
 - Every example under `release/<version>/models/examples/` MUST validate against the published `oi-wifi.schema.json` in CI (using the runnable `jsonschema` or `check-jsonschema` command in [Applying This Guidance](#applying-this-guidance)).
 - Intentionally invalid test fixtures MUST live in `release/<version>/models/examples/invalid/` (separate from valid `examples/*.json`) and MUST be asserted to fail validation as expected in CI.
 - Verify that the generated `oi-wifi.schema.json` matches `src/openintent-wifi.yaml` and loads cleanly in standard validators (`jsonschema >= 4.26` or `check-jsonschema`) and object builders.
@@ -142,7 +142,7 @@ AI coding agents contributing to or reviewing OpenIntent schemas MUST follow the
 - **Treat legacy material as read-only history:** Treat `release/1.0.0/` and `docs/model_ideas.md` (marked legacy) as historical reference only; MUST NOT model new work on them.
 - **Keep PRs focused:** Keep each pull request to one schema concern.
 - **Never hand-edit generated JSON:** MUST NOT hand-edit `oi-wifi.schema.json`. Edit `src/openintent-wifi.yaml` and regenerate with `yq`.
-- **Never propose a schema change without a CI-validated example:** Every new or changed definition, `$defs` component, or non-trivial field MUST include at least one realistic example validated against `oi-wifi.schema.json` (and invalid fixtures in `examples/invalid/` asserted to fail as expected).
+- **Never propose a schema change without a CI-validated example:** Every new or changed definition or `$defs` component MUST be exercised by a validated payload under `examples/` (inline `examples` arrays alone do not satisfy this rule; see Tenet 5).
 
 ---
 
@@ -184,7 +184,7 @@ Follow this workflow when proposing or reviewing a schema change:
      python -c "import glob, json, jsonschema as j; s = json.load(open('oi-wifi.schema.json')); j.Draft202012Validator.check_schema(s); v = j.Draft202012Validator(s); [v.validate(json.load(open(f))) for f in glob.glob('examples/*.json')]; [(_ for _ in ()).throw(AssertionError(f'Expected failure: {f}')) for f in glob.glob('examples/invalid/*.json') if not list(v.iter_errors(json.load(open(f))))]"
      ```
      (or run `check-jsonschema --check-metaschema oi-wifi.schema.json`). Confirm all `$ref` targets resolve.
-   - Add or update realistic valid fixtures under `release/<version>/models/examples/` (and `examples` annotations in YAML) covering every new or changed definition, `$defs` component, and non-trivial field; place intentionally invalid fixtures under `release/<version>/models/examples/invalid/`. PRs that add or change a definition without a validated example MUST NOT be accepted.
+   - Add or update realistic valid payloads under `release/<version>/models/examples/` exercising every new or changed definition and `$defs` component (inline `examples` annotations are supplementary only; see Tenet 5), and place intentionally invalid fixtures under `release/<version>/models/examples/invalid/`. PRs without a validated payload under `examples/` MUST NOT be accepted.
    - Test deserialization with a consumer library such as `python-jsonschema-objects` (see [Example Implementations](Example_Implementations.md); note its paths and examples predate 2.0—load `release/<version>/models/oi-wifi.schema.json` instead).
 6. **Update release metadata and submit for community review:**
    - Update `docs/CHANGELOG` and bump `openintent_version` in example payloads when cutting a release or changing the version.
