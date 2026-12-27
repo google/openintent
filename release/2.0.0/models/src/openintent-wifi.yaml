@@ -521,9 +521,13 @@ $defs:
       latitude:
         type: number
         description: "Latitude expressed as ISO 6709 in degrees"
+        minimum: -90
+        maximum: 90
       longitude:
         type: number
         description: "Longitude expressed as ISO 6709 in degrees"
+        minimum: -180
+        maximum: 180
       elevation:
         type: number
         description: "Height in meters above sea level"
@@ -671,8 +675,8 @@ $defs:
     type: object
     description: >
       A reference marker to denote a location on the floorplan.
-      Can be used to provide notes, or a translation between coordinate
-      systems.
+      Can be used to provide notes, associated photos, or a translation
+      between coordinate systems.
     properties:
       name:
         type: string
@@ -682,6 +686,18 @@ $defs:
       reference_text:
         type: string
         description: Text string from reference
+      photo_uris:
+        type: array
+        description: >
+          URIs of photos associated with this marker, such as photos
+          collected during an onsite assessment. Following the map_uri
+          convention, photos shipped alongside the export use paths like
+          file://photos/beam.jpg. Not all URIs will be resolvable by all
+          systems. A marker may carry photos with or without
+          reference_text.
+        items:
+          type: string
+          format: uri
 
   material:
     type: object
@@ -1012,11 +1028,11 @@ $defs:
       address:
         description: Physical address information for the building.
         $ref: "#/$defs/building_address"
-      coordinates:
+      coordinate:
         description: >
           Geospatial coordinate for the building location. Typically represents
           the building centroid position.
-        $ref: "#/$defs/coordinates"
+        $ref: "#/$defs/coordinate"
       floors:
         type: array
         description: >
