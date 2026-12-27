@@ -1,0 +1,11 @@
+# Pinned validator stack for scripts/validate_schema.py (CI and local runs).
+# jsonschema 4.26.0 is the release docs/ai-guidance.md requires (>= 4.26) and
+# the newest on PyPI when this was written. Its Draft 2020-12 metaschema comes
+# from jsonschema-specifications, so that is pinned too: an unpinned upgrade
+# could change metaschema results without any change in this repo.
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+referencing==0.37.0
+rpds-py==2026.12.2
+attrs==26.1.0
+PyYAML==6.0.3

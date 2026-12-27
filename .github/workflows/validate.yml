@@ -1,0 +1,45 @@
+# Schema validation required by docs/ai-guidance.md (Tenet 5, "Applying This
+# Guidance" step 5). CI runs the same command contributors run locally:
+#
+#   pip install -r scripts/requirements.txt
+#   python scripts/validate_schema.py release/2.0.0/models
+#
+# Temporary, exact-match allowances live in scripts/known-deviations.json; see
+# the docstring of scripts/validate_schema.py for how they behave.
+name: Validate schema
+
+on:
+  pull_request:
+    paths:
+      - "release/**"
+      - "scripts/**"
+      - ".github/workflows/validate.yml"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+      - name: Install pinned validator
+        run: pip install -r scripts/requirements.txt
+      # Add each new release/<MAJOR>.0.0/models directory here when it is created.
+      # release/1.0.0 is legacy (read-only history) and is not validated.
+      - name: Validate release/2.0.0
+        run: python scripts/validate_schema.py release/2.0.0/models
+      # Informational: the raw result with no known deviations applied, so the
+      # log always shows what is still being allowed. Never fails the job.
+      - name: Raw result without known deviations (informational)
+        if: always()
+        continue-on-error: true
+        run: python scripts/validate_schema.py --no-known-deviations release/2.0.0/models

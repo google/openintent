@@ -1,0 +1,9 @@
+{
+  "floorplans": [
+    {
+      "name": "test_floorplan",
+      "map_uri": "file://images/TEST-Floorplan.png"
+    }
+  ],
+  "openintent_version": "2.0.1"
+}
