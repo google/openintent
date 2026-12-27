@@ -1,7 +1,7 @@
 # Schema validation required by docs/ai-guidance.md (Tenet 5, "Applying This
 # Guidance" step 5). CI runs the same command contributors run locally:
 #
-#   pip install -r scripts/requirements.txt
+#   pip install -r scripts/requirements.txt   # plus mikefarah yq v4 on PATH
 #   python scripts/validate_schema.py release/2.0.0/models
 #
 # Temporary, exact-match allowances live in scripts/known-deviations.json; see
@@ -33,6 +33,20 @@ jobs:
           cache-dependency-path: scripts/requirements.txt
       - name: Install pinned validator
         run: pip install -r scripts/requirements.txt
+      # The drift check regenerates the JSON from the YAML with the pipeline in
+      # docs/contributing.md, which needs mikefarah yq v4. Pinned by version and
+      # SHA-256 (from the release's checksums file).
+      - name: Install mikefarah yq v4
+        env:
+          YQ_VERSION: v4.55.1
+          YQ_SHA256: 6e92be74575f4a03255b0aff9f7fcba37071a26c955387d4f62ca21ed4e190e9
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/yq" "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/yq_linux_amd64"
+          echo "${YQ_SHA256}  $RUNNER_TEMP/yq" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/yq"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Show yq version
+        run: yq --version
       # Add each new release/<MAJOR>.0.0/models directory here when it is created.
       # release/1.0.0 is legacy (read-only history) and is not validated.
       - name: Validate release/2.0.0

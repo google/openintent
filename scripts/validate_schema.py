@@ -17,6 +17,16 @@ For each models directory it runs these checks:
               oi-wifi.schema.json.
   invalid     Every examples/invalid/*.json fixture fails validation, and
               fails for the intended reason (see "Invalid fixtures" below).
+  drift       Regenerating the JSON from the YAML source with the pipeline in
+              docs/contributing.md (mikefarah yq v4, run from src/:
+              yq eval openintent-wifi.yaml -ojson -P) gives the same document
+              as the committed oi-wifi.schema.json. The comparison is
+              semantic: key order, formatting, and 1 vs 1.0 do not count;
+              every key, value, or array item present on one side only does.
+
+The drift check needs mikefarah yq v4 on PATH (or --yq PATH, or the YQ
+environment variable). Without it the check FAILs rather than being skipped:
+install it from https://github.com/mikefarah/yq/releases.
 
 Invalid fixtures
 ----------------
@@ -50,6 +60,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import re
+import shutil
+import subprocess
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -158,6 +172,86 @@ def instance_errors(validator: Draft202012Validator, instance) -> list[Validatio
     return sorted(validator.iter_errors(instance), key=lambda e: list(e.absolute_path))
 
 
+def find_yq(explicit: str | None) -> tuple[str | None, str]:
+    """Return (path, problem) for a mikefarah yq v4 binary."""
+    candidate = explicit or os.environ.get("YQ") or shutil.which("yq")
+    if not candidate:
+        return None, "yq not found; install mikefarah yq v4 (https://github.com/mikefarah/yq/releases)"
+    try:
+        out = subprocess.run([candidate, "--version"], capture_output=True, text=True, timeout=30)
+    except OSError as exc:
+        return None, f"cannot run {candidate}: {exc}"
+    version = (out.stdout + out.stderr).strip()
+    if "mikefarah" not in version or not re.search(r"version v?4\.", version):
+        return None, f"{candidate} is not mikefarah yq v4 (reports: {version!r})"
+    return candidate, ""
+
+
+def diff_documents(yaml_side, json_side, pointer: str = "") -> list[str]:
+    """Semantic differences between two JSON documents, as readable lines."""
+    where = pointer or "/"
+    if isinstance(yaml_side, dict) and isinstance(json_side, dict):
+        lines = []
+        for key in sorted(yaml_side.keys() | json_side.keys(), key=str):
+            child = f"{pointer}/{str(key).replace('~', '~0').replace('/', '~1')}"
+            if key not in json_side:
+                lines.append(f"{child}: only in YAML ({short(yaml_side[key])})")
+            elif key not in yaml_side:
+                lines.append(f"{child}: only in JSON ({short(json_side[key])})")
+            else:
+                lines += diff_documents(yaml_side[key], json_side[key], child)
+        return lines
+    if isinstance(yaml_side, list) and isinstance(json_side, list):
+        lines = []
+        for index in range(max(len(yaml_side), len(json_side))):
+            child = f"{pointer}/{index}"
+            if index >= len(json_side):
+                lines.append(f"{child}: only in YAML ({short(yaml_side[index])})")
+            elif index >= len(yaml_side):
+                lines.append(f"{child}: only in JSON ({short(json_side[index])})")
+            else:
+                lines += diff_documents(yaml_side[index], json_side[index], child)
+        return lines
+    if same_scalar(yaml_side, json_side):
+        return []
+    return [f"{where}: YAML has {short(yaml_side)}, JSON has {short(json_side)}"]
+
+
+def same_scalar(a, b) -> bool:
+    # JSON numbers compare by value (1 == 1.0), but booleans are not numbers.
+    if isinstance(a, bool) or isinstance(b, bool):
+        return type(a) is type(b) and a == b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return a == b
+    return type(a) is type(b) and a == b
+
+
+def short(value, limit: int = 60) -> str:
+    text = json.dumps(value, sort_keys=True)
+    return text if len(text) <= limit else text[: limit - 3] + "..."
+
+
+def check_drift(models: Path, committed, yq: str | None) -> Result:
+    result = Result("drift", f"{SCHEMA_YAML} -> {SCHEMA_JSON}")
+    yq_path, problem = find_yq(yq)
+    if not yq_path:
+        result.errors = [problem]
+        return result
+    src = models / "src"
+    proc = subprocess.run([yq_path, "eval", Path(SCHEMA_YAML).name, "-ojson", "-P"],
+                          cwd=src, capture_output=True, text=True, timeout=120)
+    if proc.returncode != 0:
+        result.errors = [f"yq failed ({proc.returncode}): {proc.stderr.strip()}"]
+        return result
+    try:
+        generated = json.loads(proc.stdout)
+    except json.JSONDecodeError as exc:
+        result.errors = [f"yq output is not JSON: {exc}"]
+        return result
+    result.errors = diff_documents(generated, committed)
+    return result
+
+
 def check_example(validator, path: Path, label: str) -> Result:
     result = Result("example", label)
     try:
@@ -190,7 +284,7 @@ def check_invalid(validator, path: Path, label: str) -> Result:
     return result
 
 
-def run_models_dir(models: Path) -> list[Result]:
+def run_models_dir(models: Path, yq: str | None = None) -> list[Result]:
     results: list[Result] = []
     schema = None
     for rel in (SCHEMA_JSON, SCHEMA_YAML):
@@ -210,6 +304,9 @@ def run_models_dir(models: Path) -> list[Result]:
 
     if schema is None:
         return results
+
+    if (models / SCHEMA_YAML).is_file():
+        results.append(check_drift(models, schema, yq))
 
     # Instances are validated against the schema as published, even when the
     # metaschema check fails: that is what consumers' validators see.
@@ -306,6 +403,7 @@ def main(argv: list[str] | None = None) -> int:
                         help="known-deviations file (default: %(default)s)")
     parser.add_argument("--no-known-deviations", action="store_true",
                         help="ignore the known-deviations file and report raw results")
+    parser.add_argument("--yq", help="path to mikefarah yq v4 (default: $YQ, then yq on PATH)")
     args = parser.parse_args(argv)
 
     deviations = [] if args.no_known_deviations else load_deviations(args.known_deviations)
@@ -319,7 +417,7 @@ def main(argv: list[str] | None = None) -> int:
             models_rel = models.relative_to(REPO_ROOT).as_posix()
         except ValueError:
             models_rel = models.as_posix()
-        results = apply_deviations(models_rel, run_models_dir(models), deviations)
+        results = apply_deviations(models_rel, run_models_dir(models, args.yq), deviations)
         failures += report(models_rel, results)
 
     print("RESULT: FAIL" if failures else "RESULT: OK")

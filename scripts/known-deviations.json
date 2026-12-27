@@ -42,6 +42,27 @@
       ],
       "reason": "an empty coordinate object is accepted until $defs/coordinate gains anyOf [required coordinate_xyz | required coordinate_lat_long]",
       "remove_when": "google/openintent#32 merges"
+    },
+    {
+      "models_dir": "release/2.0.0/models",
+      "check": "drift",
+      "target": "src/openintent-wifi.yaml -> oi-wifi.schema.json",
+      "errors": [
+        "/$defs/building/properties/coordinate: only in JSON ({\"$ref\": \"#/$defs/coordinate\", \"description\": \"Geospatial...)",
+        "/$defs/building/properties/coordinates: only in YAML ({\"$ref\": \"#/$defs/coordinates\", \"description\": \"Geospatia...)",
+        "/$defs/coordinate_lat_long/properties/latitude/maximum: only in JSON (90)",
+        "/$defs/coordinate_lat_long/properties/latitude/minimum: only in JSON (-90)",
+        "/$defs/coordinate_lat_long/properties/longitude/maximum: only in JSON (180)",
+        "/$defs/coordinate_lat_long/properties/longitude/minimum: only in JSON (-180)",
+        "/$defs/floor_transform/properties/rotation/minimum: YAML has -360, JSON has 0",
+        "/$defs/orientation/properties/roll/maximum: YAML has 360, JSON has 180",
+        "/$defs/orientation/properties/roll/minimum: YAML has -360, JSON has -180",
+        "/$defs/orientation/properties/rotation/minimum: YAML has -360, JSON has 0",
+        "/$defs/orientation/properties/tilt/maximum: YAML has 360, JSON has 90",
+        "/$defs/orientation/properties/tilt/minimum: YAML has -360, JSON has -90"
+      ],
+      "reason": "YAML/JSON drift: the JSON has building.coordinate and lat/long bounds the YAML lacks, and tighter orientation/floor_transform rotation ranges than the YAML (docs/ai-guidance.md, Known Deviations)",
+      "remove_when": "google/openintent#32 merges"
     }
   ]
 }

@@ -184,7 +184,7 @@ Follow this workflow when proposing or reviewing a schema change:
      pip install -r scripts/requirements.txt
      python scripts/validate_schema.py release/<version>/models
      ```
-     This checks the Draft 2020-12 metaschema and `$ref` resolution on both YAML and JSON, validates all `examples/*.json` payloads, and asserts every `examples/invalid/*.json` fixture fails as expected.
+     This checks the Draft 2020-12 metaschema and `$ref` resolution on both YAML and JSON, checks that regenerating the JSON from the YAML with step 4's `yq` command yields the committed `oi-wifi.schema.json` as a document (semantic comparison, so it needs mikefarah `yq` v4 on `PATH`), validates all `examples/*.json` payloads, and asserts every `examples/invalid/*.json` fixture fails as expected.
    - *Alternatives/fallbacks* (if running outside the repo scripts, from `release/<version>/models/`):
      ```bash
      python -c "import glob, json, jsonschema as j; s = json.load(open('oi-wifi.schema.json')); j.Draft202012Validator.check_schema(s); v = j.Draft202012Validator(s); [v.validate(json.load(open(f))) for f in glob.glob('examples/*.json')]; [(_ for _ in ()).throw(AssertionError(f'Expected failure: {f}')) for f in glob.glob('examples/invalid/*.json') if not list(v.iter_errors(json.load(open(f))))]"
