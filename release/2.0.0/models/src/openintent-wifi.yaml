@@ -51,6 +51,12 @@ $defs:
       name:
         type: string
         description: Unique name of access point.
+      vendor_id:
+        type: string
+        description: >
+          Vendor's stable identifier for this access point, used to correlate
+          the same object across exports of a project even when names, MAC
+          addresses, or serial numbers change or are unknown at design time.
       floorplan_name:
         type: string
         description: Name of floorplan to which this access-point belongs.
@@ -521,9 +527,13 @@ $defs:
       latitude:
         type: number
         description: "Latitude expressed as ISO 6709 in degrees"
+        minimum: -90
+        maximum: 90
       longitude:
         type: number
         description: "Longitude expressed as ISO 6709 in degrees"
+        minimum: -180
+        maximum: 180
       elevation:
         type: number
         description: "Height in meters above sea level"
@@ -622,6 +632,9 @@ $defs:
       - start_point
       - end_point
     properties:
+      vendor_id:
+        type: string
+        description: Vendor's stable identifier for this wall segment, used to correlate the same object across exports of a project.
       wall_type:
         type: string
         description: >
@@ -677,6 +690,9 @@ $defs:
       name:
         type: string
         description: Unique name of the reference marker.
+      vendor_id:
+        type: string
+        description: Vendor's stable identifier for this reference marker, used to correlate the same object across exports of a project.
       coordinate:
         $ref: "#/$defs/coordinate"
       reference_text:
@@ -755,6 +771,9 @@ $defs:
       - area
       - area_material
     properties:
+      vendor_id:
+        type: string
+        description: Vendor's stable identifier for this attenuation area, used to correlate the same object across exports of a project.
       area:
         $ref: "#/$defs/area"
       area_material:
@@ -766,6 +785,9 @@ $defs:
       - area
     description: Area included/excluded for wifi coverage
     properties:
+      vendor_id:
+        type: string
+        description: Vendor's stable identifier for this coverage area, used to correlate the same object across exports of a project.
       area:
         $ref: "#/$defs/area"
       exclusion:
@@ -778,6 +800,9 @@ $defs:
     required:
       - area
     properties:
+      vendor_id:
+        type: string
+        description: Vendor's stable identifier for this hole in floor, used to correlate the same object across exports of a project.
       area:
         $ref: "#/$defs/area"
       inverted:
@@ -1012,11 +1037,11 @@ $defs:
       address:
         description: Physical address information for the building.
         $ref: "#/$defs/building_address"
-      coordinates:
+      coordinate:
         description: >
           Geospatial coordinate for the building location. Typically represents
           the building centroid position.
-        $ref: "#/$defs/coordinates"
+        $ref: "#/$defs/coordinate"
       floors:
         type: array
         description: >
