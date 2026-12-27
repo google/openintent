@@ -23,6 +23,13 @@
         "$ref": "#/$defs/switch"
       }
     },
+    "client_devices": {
+      "type": "array",
+      "description": "An array of wired or wireless client devices (such as cameras, desk phones, Wi-Fi sensors, and IoT devices).\n",
+      "items": {
+        "$ref": "#/$defs/client_device"
+      }
+    },
     "floorplans": {
       "type": "array",
       "description": "An array of floorplans",
@@ -102,30 +109,8 @@
           "description": "SKU part number for this specific access-point."
         },
         "connected_switch": {
-          "type": "object",
-          "description": "Information about the switch this access point is connected to",
-          "properties": {
-            "switch_name": {
-              "type": "string",
-              "description": "Reference to the name of the switch this access point is connected to"
-            },
-            "port": {
-              "type": "string",
-              "description": "The port on the switch that this access point is connected to"
-            },
-            "vlan": {
-              "type": "integer",
-              "description": "VLAN ID assigned to this access point connection"
-            },
-            "closet_name": {
-              "type": "string",
-              "description": "Name or identifier of the closet where the connected switch is located"
-            },
-            "switch_id": {
-              "type": "string",
-              "description": "vendor id of the switch which this access point is connected."
-            }
-          }
+          "description": "Information about the switch this access point is connected to. Uses the shared connected_switch definition also used by wired client devices.\n",
+          "$ref": "#/$defs/connected_switch"
         },
         "dot11_radios": {
           "type": "array",
@@ -273,6 +258,101 @@
           "type": "integer",
           "minimum": 0,
           "description": "number of rack units (RU) required for the device."
+        }
+      }
+    },
+    "connected_switch": {
+      "type": "object",
+      "description": "Information about the network switch a device (such as an access point or wired client device) is connected to.\n",
+      "properties": {
+        "switch_name": {
+          "type": "string",
+          "description": "Reference to the name of the switch this device is connected to"
+        },
+        "port": {
+          "type": "string",
+          "description": "The port on the switch that this device is connected to"
+        },
+        "vlan": {
+          "type": "integer",
+          "description": "VLAN ID assigned to this device connection"
+        },
+        "closet_name": {
+          "type": "string",
+          "description": "Name or identifier of the closet where the connected switch is located"
+        },
+        "switch_id": {
+          "type": "string",
+          "description": "vendor id of the switch which this device is connected to."
+        }
+      }
+    },
+    "client_device": {
+      "type": "object",
+      "description": "Representation of a wired or wireless client device (such as a camera, desk phone, Wi-Fi sensor, or IoT device).\n",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Unique name of the client device."
+        },
+        "type": {
+          "type": "string",
+          "description": "Human-readable device type (e.g., CAMERA, DESK_PHONE, WIFI_SENSOR, IOT_SENSOR).\n"
+        },
+        "location": {
+          "type": "string",
+          "description": "Human-readable location of the device (e.g., \"Loading dock\").\n"
+        },
+        "manufacturer": {
+          "type": "string",
+          "description": "The manufacturer name for this client device.\n"
+        },
+        "model": {
+          "type": "string",
+          "description": "The model number of this particular client device."
+        },
+        "sku": {
+          "type": "string",
+          "description": "SKU part number for this specific client device."
+        },
+        "connectivity": {
+          "type": "string",
+          "description": "Connectivity type of the client device. WIRED devices carry connected_switch information, while WIRELESS devices connect via Wi-Fi.\n",
+          "enum": [
+            "WIRED",
+            "WIRELESS"
+          ]
+        },
+        "connected_switch": {
+          "description": "Information about the switch this client device is connected to. Only meaningful when connectivity is WIRED.\n",
+          "$ref": "#/$defs/connected_switch"
+        },
+        "floorplan_name": {
+          "type": "string",
+          "description": "Name of floorplan to which this client device belongs."
+        },
+        "building_name": {
+          "type": "string",
+          "description": "Name of the building with which to look for floorplan_name"
+        },
+        "coordinates": {
+          "description": "Array of coordinate objects which contain both xyz and lat_long coordinate systems. This allows all objects to share multi-coordinate systems.\n",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/coordinate"
+          }
+        },
+        "asset_tag": {
+          "type": "string",
+          "description": "Assigned asset tag"
+        },
+        "serial_number": {
+          "type": "string",
+          "description": "Serial number of this client device."
         }
       }
     },

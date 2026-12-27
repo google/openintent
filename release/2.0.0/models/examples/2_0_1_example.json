@@ -84,6 +84,52 @@
       "display_color": "#4687f0"
     }
   ],
+  "client_devices": [
+    {
+      "name": "CAM-LD-01",
+      "type": "CAMERA",
+      "location": "Loading dock",
+      "manufacturer": "Axis",
+      "model": "P3265-LVE",
+      "connectivity": "WIRED",
+      "connected_switch": {
+        "switch_name": "SW-01",
+        "port": "12",
+        "vlan": 30,
+        "closet_name": "IDF-1"
+      },
+      "floorplan_name": "test_floorplan",
+      "coordinates": [
+        {
+          "coordinate_xyz": {
+            "x": 2400.5,
+            "y": 4120.25,
+            "z": 900.0,
+            "unit": "pixels"
+          }
+        }
+      ]
+    },
+    {
+      "name": "SENSOR-WEST-01",
+      "type": "WIFI_SENSOR",
+      "location": "West hallway",
+      "manufacturer": "Wyebot",
+      "model": "WIP-100",
+      "connectivity": "WIRELESS",
+      "floorplan_name": "test_floorplan",
+      "coordinates": [
+        {
+          "coordinate_xyz": {
+            "x": 3850.0,
+            "y": 5100.5,
+            "z": 773.391105,
+            "unit": "pixels"
+          }
+        }
+      ]
+    }
+  ],
   "floorplans": [
     {
       "name": "test_floorplan",
