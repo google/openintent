@@ -64,6 +64,10 @@
           "type": "string",
           "description": "Unique name of access point."
         },
+        "vendor_id": {
+          "type": "string",
+          "description": "Vendor's stable identifier for this access point, used to correlate the same object across exports of a project even when names, MAC addresses, or serial numbers change or are unknown at design time.\n"
+        },
         "floorplan_name": {
           "type": "string",
           "description": "Name of floorplan to which this access-point belongs."
@@ -751,6 +755,10 @@
         "end_point"
       ],
       "properties": {
+        "vendor_id": {
+          "type": "string",
+          "description": "Vendor's stable identifier for this wall segment, used to correlate the same object across exports of a project."
+        },
         "wall_type": {
           "type": "string",
           "description": "Name of wall type. Can be standalone or match a wall_material defined in main oi-wifi Preference is to define a wall type instead of specifying each value for each wall type.\n"
@@ -810,6 +818,10 @@
         "name": {
           "type": "string",
           "description": "Unique name of the reference marker."
+        },
+        "vendor_id": {
+          "type": "string",
+          "description": "Vendor's stable identifier for this reference marker, used to correlate the same object across exports of a project."
         },
         "coordinate": {
           "$ref": "#/$defs/coordinate"
@@ -893,6 +905,10 @@
         "area_material"
       ],
       "properties": {
+        "vendor_id": {
+          "type": "string",
+          "description": "Vendor's stable identifier for this attenuation area, used to correlate the same object across exports of a project."
+        },
         "area": {
           "$ref": "#/$defs/area"
         },
@@ -908,6 +924,10 @@
       ],
       "description": "Area included/excluded for wifi coverage",
       "properties": {
+        "vendor_id": {
+          "type": "string",
+          "description": "Vendor's stable identifier for this coverage area, used to correlate the same object across exports of a project."
+        },
         "area": {
           "$ref": "#/$defs/area"
         },
@@ -923,6 +943,10 @@
         "area"
       ],
       "properties": {
+        "vendor_id": {
+          "type": "string",
+          "description": "Vendor's stable identifier for this hole in floor, used to correlate the same object across exports of a project."
+        },
         "area": {
           "$ref": "#/$defs/area"
         },
