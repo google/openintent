@@ -1,0 +1,16 @@
+{
+  "accesspoints": [
+    {
+      "name": "Access Point 13",
+      "dot11_radios": [
+        {
+          "id": 0,
+          "radio_function": "CLIENT_ACCESS",
+          "band": "FREQ_60GHZ",
+          "channel": 11
+        }
+      ]
+    }
+  ],
+  "openintent_version": "2.0.1"
+}

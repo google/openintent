@@ -33,6 +33,12 @@ use GitHub pull requests for this purpose. Consult
 information on using pull requests.
 
 
+### Schema Design Guidance
+
+Before proposing or reviewing schema changes, read
+[AI Guidance for OpenIntent Schema Development](ai-guidance.md) (and
+[AGENTS.md](../AGENTS.md) for coding-agent entry points).
+
 ### Editing models
 You should edit the yaml files instead of the json files.  This is more human
 readable and editable vs the json.

@@ -1,0 +1,68 @@
+{
+  "_comment": "Temporary, exact-match allowances for scripts/validate_schema.py. Each entry turns one check's exact error set into XFAIL. Any other error still fails, and an entry whose check passes fails as stale. Every entry below is fixed by google/openintent#32; that PR (or the first PR after it merges) MUST delete them, leaving \"deviations\": []. Do not add entries to get a PR green; fix the schema instead.",
+  "deviations": [
+    {
+      "models_dir": "release/2.0.0/models",
+      "check": "metaschema",
+      "target": "oi-wifi.schema.json",
+      "errors": [
+        "$.$defs.floor_transform.properties.scale_x.exclusiveMinimum: [type] True is not of type 'number'",
+        "$.$defs.floor_transform.properties.scale_y.exclusiveMinimum: [type] True is not of type 'number'"
+      ],
+      "reason": "Draft-04 boolean exclusiveMinimum on floor_transform.scale_x/scale_y (docs/ai-guidance.md, Known Deviations)",
+      "remove_when": "google/openintent#32 merges"
+    },
+    {
+      "models_dir": "release/2.0.0/models",
+      "check": "metaschema",
+      "target": "src/openintent-wifi.yaml",
+      "errors": [
+        "$.$defs.floor_transform.properties.scale_x.exclusiveMinimum: [type] True is not of type 'number'",
+        "$.$defs.floor_transform.properties.scale_y.exclusiveMinimum: [type] True is not of type 'number'"
+      ],
+      "reason": "Draft-04 boolean exclusiveMinimum on floor_transform.scale_x/scale_y (docs/ai-guidance.md, Known Deviations)",
+      "remove_when": "google/openintent#32 merges"
+    },
+    {
+      "models_dir": "release/2.0.0/models",
+      "check": "refs",
+      "target": "src/openintent-wifi.yaml",
+      "errors": [
+        "/$defs/building/properties/coordinates: $ref '#/$defs/coordinates' does not resolve (no 'coordinates')"
+      ],
+      "reason": "YAML building.coordinates points at #/$defs/coordinates, which does not exist; the published JSON has building.coordinate (docs/ai-guidance.md, Tenet 5)",
+      "remove_when": "google/openintent#32 merges"
+    },
+    {
+      "models_dir": "release/2.0.0/models",
+      "check": "invalid",
+      "target": "examples/invalid/anyOf__building-empty-coordinate.json",
+      "errors": [
+        "expected a 'anyOf' error, but the fixture is valid"
+      ],
+      "reason": "an empty coordinate object is accepted until $defs/coordinate gains anyOf [required coordinate_xyz | required coordinate_lat_long]",
+      "remove_when": "google/openintent#32 merges"
+    },
+    {
+      "models_dir": "release/2.0.0/models",
+      "check": "drift",
+      "target": "src/openintent-wifi.yaml -> oi-wifi.schema.json",
+      "errors": [
+        "/$defs/building/properties/coordinate: only in JSON ({\"$ref\": \"#/$defs/coordinate\", \"description\": \"Geospatial...)",
+        "/$defs/building/properties/coordinates: only in YAML ({\"$ref\": \"#/$defs/coordinates\", \"description\": \"Geospatia...)",
+        "/$defs/coordinate_lat_long/properties/latitude/maximum: only in JSON (90)",
+        "/$defs/coordinate_lat_long/properties/latitude/minimum: only in JSON (-90)",
+        "/$defs/coordinate_lat_long/properties/longitude/maximum: only in JSON (180)",
+        "/$defs/coordinate_lat_long/properties/longitude/minimum: only in JSON (-180)",
+        "/$defs/floor_transform/properties/rotation/minimum: YAML has -360, JSON has 0",
+        "/$defs/orientation/properties/roll/maximum: YAML has 360, JSON has 180",
+        "/$defs/orientation/properties/roll/minimum: YAML has -360, JSON has -180",
+        "/$defs/orientation/properties/rotation/minimum: YAML has -360, JSON has 0",
+        "/$defs/orientation/properties/tilt/maximum: YAML has 360, JSON has 90",
+        "/$defs/orientation/properties/tilt/minimum: YAML has -360, JSON has -90"
+      ],
+      "reason": "YAML/JSON drift: the JSON has building.coordinate and lat/long bounds the YAML lacks, and tighter orientation/floor_transform rotation ranges than the YAML (docs/ai-guidance.md, Known Deviations)",
+      "remove_when": "google/openintent#32 merges"
+    }
+  ]
+}
