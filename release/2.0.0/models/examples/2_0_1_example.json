@@ -111,7 +111,36 @@
           "unit": "feet"
         }
       ],
-      "reference_markers": [],
+      "reference_markers": [
+        {
+          "name": "Loading dock beam",
+          "coordinate": {
+            "coordinate_xyz": {
+              "x": 2150.5,
+              "y": 4120.25,
+              "unit": "pixels"
+            }
+          },
+          "reference_text": "Mount AP below the beam",
+          "photo_uris": [
+            "file://photos/beam.jpg",
+            "file://photos/bracket.jpg"
+          ]
+        },
+        {
+          "name": "North stairwell ceiling",
+          "coordinate": {
+            "coordinate_xyz": {
+              "x": 3420,
+              "y": 1850,
+              "unit": "pixels"
+            }
+          },
+          "photo_uris": [
+            "file://photos/stairwell.jpg"
+          ]
+        }
+      ],
       "coverage_areas": [],
       "closets": [],
       "survey_paths": [

@@ -805,7 +805,7 @@
     },
     "reference_marker": {
       "type": "object",
-      "description": "A reference marker to denote a location on the floorplan. Can be used to provide notes, or a translation between coordinate systems.\n",
+      "description": "A reference marker to denote a location on the floorplan. Can be used to provide notes, associated photos, or a translation between coordinate systems.\n",
       "properties": {
         "name": {
           "type": "string",
@@ -817,6 +817,14 @@
         "reference_text": {
           "type": "string",
           "description": "Text string from reference"
+        },
+        "photo_uris": {
+          "type": "array",
+          "description": "URIs of photos associated with this marker, such as photos collected during an onsite assessment. Following the map_uri convention, photos shipped alongside the export use paths like file://photos/beam.jpg. Not all URIs will be resolvable by all systems. A marker may carry photos with or without reference_text.\n",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
         }
       }
     },

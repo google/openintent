@@ -521,9 +521,13 @@ $defs:
       latitude:
         type: number
         description: "Latitude expressed as ISO 6709 in degrees"
+        minimum: -90
+        maximum: 90
       longitude:
         type: number
         description: "Longitude expressed as ISO 6709 in degrees"
+        minimum: -180
+        maximum: 180
       elevation:
         type: number
         description: "Height in meters above sea level"
@@ -553,7 +557,7 @@ $defs:
     properties:
       rotation:
         type: number
-        minimum: -360
+        minimum: 0
         maximum: 360
         description: >
           Describes the rotation of the device in degrees where 0 is up on
@@ -563,8 +567,8 @@ $defs:
           beamwidth should point in this direction. AKA yaw.
       tilt:
         type: number
-        minimum: -360
-        maximum: 360
+        minimum: -90
+        maximum: 90
         description: >
           Describes the tilt of the device in degrees. For integrated
           antenna APs or omnidirectional antenna, 0 describes the default
@@ -573,8 +577,8 @@ $defs:
           negative values pointing down. AKA pitch.
       roll:
         type: number
-        minimum: -360
-        maximum: 360
+        minimum: -180
+        maximum: 180
         description: >
           Describes the rotation of the device in axis of rotation/tilt.
           0 describes the devices default orientation. This will normally
@@ -671,8 +675,8 @@ $defs:
     type: object
     description: >
       A reference marker to denote a location on the floorplan.
-      Can be used to provide notes, or a translation between coordinate
-      systems.
+      Can be used to provide notes, associated photos, or a translation
+      between coordinate systems.
     properties:
       name:
         type: string
@@ -682,6 +686,18 @@ $defs:
       reference_text:
         type: string
         description: Text string from reference
+      photo_uris:
+        type: array
+        description: >
+          URIs of photos associated with this marker, such as photos
+          collected during an onsite assessment. Following the map_uri
+          convention, photos shipped alongside the export use paths like
+          file://photos/beam.jpg. Not all URIs will be resolvable by all
+          systems. A marker may carry photos with or without
+          reference_text.
+        items:
+          type: string
+          format: uri
 
   material:
     type: object
@@ -918,7 +934,7 @@ $defs:
           Rotation in degrees to apply to the floorplan around its origin
           (lower-left corner). Positive values rotate counter-clockwise.
           This is applied after scaling and before translation.
-        minimum: -360
+        minimum: 0
         maximum: 360
       x_offset:
         description: >
@@ -1012,11 +1028,11 @@ $defs:
       address:
         description: Physical address information for the building.
         $ref: "#/$defs/building_address"
-      coordinates:
+      coordinate:
         description: >
           Geospatial coordinate for the building location. Typically represents
           the building centroid position.
-        $ref: "#/$defs/coordinates"
+        $ref: "#/$defs/coordinate"
       floors:
         type: array
         description: >
