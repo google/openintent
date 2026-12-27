@@ -34,6 +34,7 @@ information on using pull requests.
 
 
 ### Schema Design Guidance
+
 Before proposing or reviewing schema changes, read
 [AI Guidance for OpenIntent Schema Development](ai-guidance.md) (and
 [AGENTS.md](../AGENTS.md) for coding-agent entry points).
